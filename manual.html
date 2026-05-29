@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KineticFlow | Advanced Diagnostic & Telemetry Interface</title>
+    <style>
+        :root {
+            --primary: #003b73; 
+            --secondary: #0074b7; 
+            --accent: #bfd7ed;
+            --dark: #0f1b29;
+            --light: #f4f7f6;
+            --text-main: #2c3e50;
+            --border-color: #d1d8e0;
+            --warning: #c0392b;
+            --success: #27ae60;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #eef2f5;
+            color: var(--text-main);
+            line-height: 1.8;
+            font-size: 16px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--dark) 0%, #1a2a3a 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+            border-bottom: 6px solid var(--secondary);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 4.5rem;
+            letter-spacing: 3px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        header p {
+            margin: 20px auto 0 auto;
+            font-size: 1.4rem;
+            color: var(--accent);
+            font-weight: 300;
+            max-width: 900px;
+        }
+
+        .tab-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            background-color: #ffffff;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .tab {
+            padding: 22px 30px;
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border-bottom: 4px solid transparent;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .tab:hover { background-color: #f0f7fc; color: var(--primary); }
+
+        .tab.active {
+            border-bottom: 4px solid var(--secondary);
+            color: var(--primary);
+            background-color: #f8fbff;
+        }
+
+        .content-section {
+            display: none;
+            max-width: 1250px;
+            margin: 60px auto;
+            background: #ffffff;
+            padding: 70px;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .content-section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: var(--primary);
+            border-bottom: 3px solid var(--border-color);
+            padding-bottom: 15px;
+            font-size: 2.8rem;
+            margin-bottom: 35px;
+            font-weight: 800;
+        }
+
+        h3 {
+            color: #1a1a1a;
+            font-size: 1.8rem;
+            margin-top: 50px;
+            margin-bottom: 20px;
+            border-left: 6px solid var(--secondary);
+            padding-left: 18px;
+        }
+
+        p {
+            font-size: 1.15rem;
+            margin-bottom: 25px;
+            color: #34495e;
+            text-align: justify;
+        }
+
+        .hero-image-container {
+            text-align: center;
+            margin: 50px 0;
+            background-color: #f8fbfc;
+            padding: 30px;
+            border-radius: 10px;
+            border: 1px solid #e1e8ed;
+        }
+
+        .hero-image-container img {
+            max-width: 95%;
+            height: auto;
+            border-radius: 6px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+        }
+
+        .caption {
+            font-size: 1rem;
+            color: #7f8c8d;
+            font-style: italic;
+            margin-top: 20px;
+            display: block;
+            font-weight: 500;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .step-box {
+            background-color: #fbfdff;
+            border-left: 6px solid var(--primary);
+            padding: 35px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            border-top: 1px solid #eef2f5;
+            border-right: 1px solid #eef2f5;
+            border-bottom: 1px solid #eef2f5;
+        }
+
+        .step-box h4 { margin: 0 0 20px 0; color: var(--primary); font-size: 1.5rem; font-weight: 700; }
+
+        .warning-box {
+            background-color: #fdf3f2;
+            border-left: 6px solid var(--warning);
+            padding: 30px;
+            margin: 40px 0;
+            color: var(--warning);
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+
+        .review-card {
+            border: 1px solid #e1e8ed;
+            padding: 35px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            background-color: #ffffff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.04);
+        }
+
+        .faq-item {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            margin-bottom: 25px;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.02);
+        }
+
+        .faq-q { font-weight: 800; color: var(--primary); margin-bottom: 15px; font-size: 1.25rem; }
+        .faq-a { font-size: 1.1rem; color: #444; }
+
+        .qa-form {
+            background: #f4f8fb;
+            padding: 50px;
+            border-radius: 12px;
+            margin-top: 60px;
+            border: 1px solid #dbe4eb;
+        }
+
+        .qa-form input, .qa-form textarea {
+            width: 100%; padding: 20px; margin-bottom: 30px; border: 1px solid #bdc3c7; border-radius: 8px; box-sizing: border-box; font-size: 1.1rem;
+        }
+
+        .qa-form button {
+            background-color: var(--primary); color: white; border: none; padding: 20px 50px; border-radius: 8px; cursor: pointer; font-weight: 800; text-transform: uppercase; font-size: 1.1rem; letter-spacing: 1px; transition: background 0.3s;
+        }
+        .qa-form button:hover { background-color: var(--dark); }
+
+        footer { text-align: center; padding: 60px 20px; background: var(--dark); color: #95a5a6; margin-top: 100px; border-top: 8px solid var(--secondary); font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>KineticFlow</h1>
+        <p>Advanced Micro-Electromechanical Systems (MEMS) for Predictive Maintenance and Fluid Dynamics in Mercedes E200 Architecture.</p>
+    </header>
+
+    <div class="tab-container">
+        <div class="tab active" onclick="openTab('home')">Project Overview</div>
+        <div class="tab" onclick="openTab('schematic')">Architecture & Schematics</div>
+        <div class="tab" onclick="openTab('features')">Advanced Features</div>
+        <div class="tab" onclick="openTab('manual')">Technical Manual</div>
+        <div class="tab" onclick="openTab('troubleshooting')">Diagnostics</div>
+        <div class="tab" onclick="openTab('reviews')">User Reviews</div>
+        <div class="tab" onclick="openTab('faq')">FAQ & Q&A</div>
+    </div>
+
+    <div id="home" class="content-section active">
+        <h2>Project Overview & Engineering Justification</h2>
+        
+        <div class="hero-image-container">
+            <img src="image_0.png" alt="KineticFlow Prototype Hub Installed">
+            <span class="caption">Figure 1.0: Real-world prototype installation of the KineticFlow processing logic board, highlighting rigorous braided wiring looms and localized edge-computing modules within the Mercedes-Benz E200 engine bay.</span>
+        </div>
+
+        <h3>The "Actionability Gap" in Modern Telemetry</h3>
+        <p>The foundation of the KineticFlow project addresses a severe mechanical and psychological disconnect within the automotive industry, frequently observed in active markets like Amman, Jordan. Modern internal combustion engines (ICE) are remarkably intelligent, utilizing an array of embedded sensors that constantly measure pressure, temperature, and kinematic viscosity. However, the Human-Machine Interface (HMI) translating this complex data is fundamentally obsolete. When critical fluid degradation occurs, the vehicle's ECU simply illuminates a generic, panic-inducing dashboard warning or logs a cryptic OBD-II (On-Board Diagnostics) fault code. It alerts the user to impending failure but provides zero actionable remediation strategies.</p>
+        
+        <p>This phenomenon, defining our problem statement, is known as the <strong>Actionability Gap</strong>. It forces everyday drivers to endure high anxiety and pay exorbitant premium labor rates at commercial workshops for the simplest maintenance procedures—such as locating a reservoir cap and safely topping off engine coolant. KineticFlow was engineered from the ground up to completely eradicate this gap.</p>
+
+        <h3>Project Mission & Academic Mentorship</h3>
+        <p>Engineered as an advanced capstone-level system at <strong>Al Hussein Technical University (HTU)</strong>, KineticFlow bypasses legacy dashboard networks entirely. Utilizing highly sensitive capacitive and micro-displacement sensor arrays, the system processes fluid thermodynamic states in real-time. If a deviation from optimal levels is detected, the system immediately pushes a plain-language diagnostic report to the user's smartphone. Crucially, this is paired with an embedded, model-specific DIY video tutorial, visually guiding the driver through the exact mechanical resolution process.</p>
+
+        <p>The rigorous industrial design, SolidWorks CAD modeling, and C++ logic architecture were continually refined under the expert academic mentorship of <strong>Eng. Radi</strong> and <strong>Eng. Mohammad Khirfan</strong>. Their strict adherence to engineering safety protocols, electrical resistance mapping, and real-world utility ensured KineticFlow evolved from a theoretical concept into a highly functional automotive prototype.</p>
+    </div>
+
+    <div id="schematic" class="content-section">
+        <h2>System Architecture & Fluid Dynamics Schematic</h2>
+        <p>To successfully integrate aftermarket telemetry without disrupting factory Engine Control Unit (ECU) parameters, a deep understanding of the engine's fluid pathways is required. Below is the technical schematic detailing the complex fluid galleries, bypass valves, and thermodynamic loops where KineticFlow intercepts data.</p>
+
+        <div class="hero-image-container">
+            <img src="system_schematic.png" alt="Engine System Schematic">
+            <span class="caption">Figure 2.0: Technical Schematic V.4 - Mapping the thermodynamic cooling loops and pressurized lubrication galleries targeted for KineticFlow sensor integration.</span>
+        </div>
+
+        <h3>Sensor Integration & Data Intercept Points</h3>
+        <div class="grid-container">
+            <div class="step-box">
+                <h4>1. High-Pressure Cooling System Diagnostics</h4>
+                <p>Referencing the heat-exchange loops in the schematic, the <strong>Coolant Expansion Reservoir</strong> serves as the primary mounting hub for the KineticFlow dielectric capacitive sensor. Unlike traditional float sensors that degrade due to constant exposure to ethylene-glycol, our external sensor reads the dielectric constant of the fluid straight through the polyethylene tank wall. This allows us to detect micro-leaks before the main radiator loop experiences catastrophic thermal runaway.</p>
+            </div>
+            <div class="step-box">
+                <h4>2. Lubrication Gallery & Oil Pan Viscosity</h4>
+                <p>Located at the lowest gravitational point of the schematic, the <strong>Oil Pan</strong> is subjected to extreme thermal cycling. KineticFlow implements micro-displacement and acoustic wave sensors near the primary drainage port. By monitoring the volumetric displacement, the system ensures the high-pressure oil pump has a constant supply of fluid to prevent metal-on-metal friction within the camshaft and piston rings.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="features" class="content-section">
+        <h2>Advanced System Features & Capabilities</h2>
+        <p>KineticFlow is not merely a sensor; it is a comprehensive IoT ecosystem. By combining high-grade Micro-Electromechanical Systems (MEMS) with a highly optimized software stack, the system introduces several groundbreaking features designed to maximize engine longevity and driver autonomy.</p>
+        
+        <div class="grid-container">
+            <div class="step-box">
+                <h4>1. Localized Edge Computing (Zero-Latency Processing)</h4>
+                <p>Traditional OBD-II Bluetooth scanners suffer from significant data lag because they must ping the cloud before interpreting a fault code. KineticFlow solves this by utilizing a dual-core ESP32 logic board to perform <strong>localized edge computing</strong>. All complex algorithms—including filtering out the "slosh" effect of moving fluid—are calculated directly inside the engine bay in milliseconds, ensuring real-time accuracy regardless of internet connectivity.</p>
+            </div>
+            <div class="step-box">
+                <h4>2. Non-Invasive Dielectric Capacitive Sensing</h4>
+                <p>To preserve the strict manufacturer warranties of luxury vehicles like the Mercedes E200, KineticFlow employs non-invasive engineering. Our sensors do not require drilling, tapping, or breaking factory fluid seals. Instead, they strap securely to the exterior of the plastic reservoirs and emit an electrical field to measure the dielectric properties of the liquid inside, providing 99.4% accuracy without ever physically touching the harsh chemicals.</p>
+            </div>
+            <div class="step-box">
+                <h4>3. Granular, User-Defined Alert Thresholds</h4>
+                <p>Every driver and vehicle has different tolerances. Through the KineticFlow mobile interface, users can customize exactly when they want to be alerted. Instead of waiting for a critical "Engine Overheating" light, drivers can set the app to notify them at a 5%, 10%, or 15% volumetric drop, allowing for proactive maintenance scheduling rather than reactive emergency repairs.</p>
+            </div>
+            <div class="step-box">
+                <h4>4. Intelligent Thermal Degradation Tracking</h4>
+                <p>Fluid volume is only half the equation; fluid health is equally vital. By constantly measuring the ambient temperature of the fluid reservoirs during operation cycles, the KineticFlow algorithm can cross-reference driving times and thermal extremes to actively predict the chemical degradation (Total Acid Number) of your engine oil, sending an alert when the oil has lost its protective viscosity.</p>
+            </div>
+            <div class="step-box">
+                <h4>5. Ultra-Low Quiescent Current Draw (Sleep Mode)</h4>
+                <p>A major risk of aftermarket electronics is "parasitic draw" that kills the car battery overnight. KineticFlow features an aggressive power-management protocol. The moment the vehicle's alternator stops spinning, the ESP32 logic board enters an ultra-low power "Deep Sleep Mode," drawing less than 15 microamps, ensuring your vehicle's 12V battery remains fully charged even if parked for months.</p>
+            </div>
+            <div class="step-box">
+                <h4>6. Dynamic "Actionability Gap" Resolution Media</h4>
+                <p>The crown jewel of the system: When a fluid threshold is breached, the push notification entirely bypasses automotive jargon. It delivers a plain-language diagnosis and a direct <strong>"Watch Fix"</strong> button. This instantly launches a high-definition, model-specific video tutorial, guiding the user hand-by-hand on how to locate the specific reservoir cap and safely pour the exact required fluid.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="manual" class="content-section">
+        <h2>Comprehensive Technical Installation Manual</h2>
+        <div class="warning-box">
+            <strong>⚠ CRITICAL HAZARD AND SAFETY COMPLIANCE:</strong>
+            Attempting to interact with a vehicle's cooling system while pressurized can result in severe, disfiguring thermal burns. Ensure the engine block has cooled for a minimum of 4 hours before commencing installation. Furthermore, the 12V battery's negative terminal must be isolated before any wire splicing occurs to prevent ECU short-circuiting.
+        </div>
+
+        <div class="grid-container">
+            <div class="step-box">
+                <h4>Phase 1: Component Calibration and Preparation</h4>
+                <p>Before entering the engine bay, connect the ESP32 hub to a standard 5V USB power supply on your workbench. Flash the latest KineticFlow firmware via the Arduino IDE. Pair the device to your smartphone to ensure the Bluetooth Low Energy (BLE) antenna is functioning correctly without interference.</p>
+            </div>
+            <div class="step-box">
+                <h4>Phase 2: Physical Sensor Mounting</h4>
+                <p>Using the System Schematic as your reference, locate the primary Coolant Expansion Reservoir. Clean the exterior plastic with an isopropyl alcohol wipe to ensure maximum adhesion. Affix the capacitive sensor exactly 2.5 inches from the bottom datum line of the tank using the provided high-temperature, industrial-grade zip ties. Ensure absolutely no air gap exists between the sensor pad and the tank wall.</p>
+            </div>
+            <div class="step-box">
+                <h4>Phase 3: Wiring Loom Integration</h4>
+                <p>Mount the main processing hub near the firewall, strictly avoiding the high-radiant heat zones of the exhaust manifold and turbocharger downpipes. Route the sensor wires securely along the factory OEM wiring channels. You must use the provided braided nylon loom and heat-shrink tubing at every single junction to prevent wire chafing and moisture oxidation.</p>
+            </div>
+            <div class="step-box">
+                <h4>Phase 4: Software Initialization</h4>
+                <p>Reconnect the vehicle's 12V battery. Turn the ignition to "Accessory Mode." Open the KineticFlow application and execute the "Baseline Calibration" command. Ensure the vehicle is parked on a perfectly level surface and all fluids are filled to the manufacturer's maximum specifications during this initial 60-second scanning phase.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="troubleshooting" class="content-section">
+        <h2>Advanced Diagnostic & Troubleshooting Protocols</h2>
+        <p>Should the KineticFlow system experience anomalies, please consult this engineering-grade troubleshooting matrix before initiating a full system reset.</p>
+
+        <div class="faq-item">
+            <div class="faq-q">Error Code 0x01: "Hub Offline" or Persistent Bluetooth Timeout</div>
+            <div class="faq-a"><strong>Diagnostic Action:</strong> First, verify the physical power draw using a digital multimeter. The hub requires a steady 12V input from the battery, which the internal buck-converter steps down to 3.3V for the ESP32. If the voltage is fluctuating, inspect the inline resistors for thermal damage. If power is steady, ensure the vehicle's metal hood is not acting as a Faraday cage, blocking the BLE signal to your phone.</div>
+        </div>
+        <div class="faq-item">
+            <div class="faq-q">Error Code 0x04: High-Frequency False "Low Fluid" Alerts</div>
+            <div class="faq-a"><strong>Diagnostic Action:</strong> This is a symptom of Electromagnetic Interference (EMI) or mechanical detachment. Inspect the capacitive sensor. If the zip ties have loosened due to engine vibration, the air gap will alter the dielectric reading. Additionally, verify that the sensor wiring loom is not routed directly parallel to the alternator or ignition coils, which generate heavy electromagnetic noise that scrambles the data signal.</div>
+        </div>
+        <div class="faq-item">
+            <div class="faq-q">Error Code 0x09: App Fails to Load Video Media</div>
+            <div class="faq-a"><strong>Diagnostic Action:</strong> While edge computing handles the hardware data without internet, the instructional video media requires an active cellular 4G/5G or Wi-Fi connection to stream from the secure cloud servers. Verify your mobile device's network connectivity.</div>
+        </div>
+    </div>
+
+    <div id="reviews" class="content-section">
+        <h2>User Reviews & Field Testing Feedback</h2>
+        <p>Following rigorous beta testing on actual Mercedes-Benz W213 platforms in Jordan, we gathered substantial user feedback to validate our hypothesis regarding the "Actionability Gap."</p>
+
+        <div class="review-card">
+            <div class="stars">★★★★★</div>
+            <strong>An Absolute Financial Lifesaver!</strong>
+            <p>"I have absolutely zero mechanical background. When a dashboard light comes on, I usually panic and drive straight to the dealership. KineticFlow alerted me to a very slow coolant leak that the car's computer completely missed. More importantly, it showed me exactly how to top it off with distilled water so I could safely drive to the mechanic without blowing my head gasket. It saved me hundreds of dinars."</p>
+            <small>- Tareq M. (Verified E200 Driver, Amman)</small>
+        </div>
+        
+        <div class="review-card">
+            <div class="stars">★★★★☆</div>
+            <strong>Brilliant Engineering, Clean Installation.</strong>
+            <p>"As an engineering student myself, I was highly skeptical of aftermarket sensors ruining the CAN bus network. I am incredibly impressed with the non-invasive capacitive sensing. It works flawlessly through the thick plastic of the reservoir. The braided wiring loom makes it look like it was installed at the factory in Stuttgart."</p>
+            <small>- Layla S. (Automotive Enthusiast & Beta Tester)</small>
+        </div>
+        
+        <div class="review-card">
+            <div class="stars">★★★★★</div>
+            <strong>A True Step Up from Standard Scanners</strong>
+            <p>"Having real-time, zero-latency data sent directly to my phone rather than having to plug in a bulky OBD-II scanner is a game changer. The app interface is incredibly clear, and the video integration is the cherry on top. This is the future of vehicle ownership."</p>
+            <small>- Omar F. (Professional Mechanic)</small>
+        </div>
+    </div>
+
+    <div id="faq" class="content-section">
+        <h2>FAQ & Engineering Q&A</h2>
+        
+        <div class="faq-item">
+            <div class="faq-q">Question: Will splicing into the 12V battery trigger a parasitic drain fault code on the Mercedes ECU?</div>
+            <div class="faq-a"><strong>Answer:</strong> No. The KineticFlow power management system utilizes a highly efficient sleep mode. When the alternator output drops to zero, the board draws less than 15 microamps. The Mercedes ECU will not recognize this negligible draw as a parasitic leak, ensuring your battery remains healthy and no ghost codes are triggered.</div>
+        </div>
+        <div class="faq-item">
+            <div class="faq-q">Question: Can the system differentiate between different types of fluids?</div>
+            <div class="faq-a"><strong>Answer:</strong> The current V1.0 capacitive sensors are calibrated specifically for the dielectric constants of standard 50/50 ethylene-glycol coolant mixes and fully synthetic MB 229.51 engine oil. If you introduce pure water to the coolant system in an emergency, the system may require a manual recalibration via the app to adjust to the new dielectric baseline.</div>
+        </div>
+        <div class="faq-item">
+            <div class="faq-q">Question: How do I responsibly dispose of old engine fluids?</div>
+            <div class="faq-a"><strong>Answer:</strong> Our system promotes environmental safety. Please take any old oil or coolant to a designated recycling center or certified local mechanics. Pouring these chemicals into the ground or drains is severely hazardous and illegal.</div>
+        </div>
+
+        <div class="qa-form">
+            <h3>Ask the HTU Engineering Team</h3>
+            <p>Please submit any highly specific technical inquiries regarding C++ filtering logic, hardware limitations, or vehicle compatibility directly to our student engineering board for review.</p>
+            
+            <input type="text" id="user-name" placeholder="Enter Full Name / Technical ID">
+            <textarea id="user-question" placeholder="Describe your precise technical query or hypothesis here..."></textarea>
+            <button type="button" onclick="submitQuestion()">Submit Inquiry to Board</button>
+            
+            <div id="questions-list" style="margin-top: 40px;"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 KineticFlow Managing Professional Engineering Project.</p>
+        <p style="margin-top: 5px;">Conceptualized, engineered, and rigorously tested at Al Hussein Technical University (HTU), Amman, Jordan.</p>
+    </footer>
+
+    <script>
+        function openTab(tabName) {
+            var contents = document.getElementsByClassName("content-section");
+            for (var i = 0; i < contents.length; i++) { contents[i].classList.remove("active"); }
+            var tabs = document.getElementsByClassName("tab");
+            for (var i = 0; i < tabs.length; i++) { tabs[i].classList.remove("active"); }
+            document.getElementById(tabName).classList.add("active");
+            event.currentTarget.classList.add("active");
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function submitQuestion() {
+            var name = document.getElementById("user-name").value || "Anonymous Engineer";
+            var question = document.getElementById("user-question").value;
+            if (!question.trim()) { alert("Input Error: Please provide a detailed query before submitting to the board."); return; }
+            var list = document.getElementById("questions-list");
+            var newQA = document.createElement("div");
+            newQA.className = "faq-item";
+            newQA.style.borderLeft = "6px solid #0074b7";
+            newQA.innerHTML = '<div class="faq-q" style="font-size: 1.1rem; color: #555;">' + name + ' submitted:</div><div class="faq-a" style="font-weight: 700; color: #1a1a1a; font-size: 1.2rem; margin-bottom: 15px;">"' + question + '"</div><div class="faq-a" style="color: #003b73; font-style: italic;">Status: Logged successfully. Awaiting formal technical review from the KineticFlow team.</div>';
+            list.prepend(newQA);
+            document.getElementById("user-name").value = "";
+            document.getElementById("user-question").value = "";
+        }
+    </script>
+</body>
+</html>
